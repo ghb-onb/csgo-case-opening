@@ -490,7 +490,7 @@
       '<span class="pill num">图案 #' + it.pat + '</span>' +
       '</div>' +
       '<div class="floatbar"><i style="left:' + pct + '%"></i></div>' +
-      '<div class="res-price">' + fmt(it.val) + '<small>模拟估值</small></div>' +
+      '<div class="res-price">' + fmt(it.val) + '</div>' +
       '<div class="res-btns">' +
       '<button class="btn sell" data-sell="' + it.uid + '">出售<b class="p num">' + fmt(it.val) + '</b></button>' +
       '<button class="btn again" data-again="1">再开一个</button>' +
