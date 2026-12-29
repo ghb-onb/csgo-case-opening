@@ -53,7 +53,18 @@
     if (p) p.classList.add('nofoto');
   };
   function artImg(h, size, ph) {
-    return '<img src="' + img(h, size) + '" alt="" loading="lazy" onerror="__imgFail(this)">';
+    var u = img(h, size);
+    if (!u) return '';
+    return '<img src="' + u + '" data-base="' + u + '" alt="" loading="lazy" onerror="__imgFail(this)">';
+  }
+  // 有的请求会一直挂着不触发 onerror，超时也算失败，交给 __imgFail 换尺寸重试
+  function rescueImgs() {
+    var now = Date.now();
+    [].forEach.call(document.querySelectorAll('img[data-base]'), function (im) {
+      if (im.complete && im.naturalWidth > 0) { if (im.dataset.t0) im.removeAttribute('data-t0'); return; }
+      if (!im.dataset.t0) { im.dataset.t0 = now; return; }
+      if (now - (+im.dataset.t0) > 5000) { im.dataset.t0 = now; window.__imgFail(im); }
+    });
   }
 
   /* ---------------- 存档 ---------------- */
@@ -780,6 +791,7 @@
   initFx();
   renderFilters();
   renderCases();
+  setInterval(rescueImgs, 3000);
   if ($('subLine')) {
     $('subLine').textContent = '全部 ' + DB.cases.length + ' 口需钥匙武器箱 · ' +
       DB.rarePool.length + ' 件刀 / 手套 · 概率照完美世界公示';
