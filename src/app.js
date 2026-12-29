@@ -45,8 +45,8 @@
 
   /* ---------------- 存档 ---------------- */
   var S = {
-    bal: 500, inv: [], opens: 0, spent: 0, earned: 0, best: null,
-    recent: {}, sound: true, fast: false, seedInv: 0
+    bal: 3000, inv: [], opens: 0, spent: 0, earned: 0, best: null,
+    recent: {}, sound: true, fast: false, seedInv: 0, view: 'all'
   };
   function load() {
     try {
@@ -135,12 +135,16 @@
     var pool = tierItems(c, r);
     if (!pool.length) { r = 0; pool = tierItems(c, 0); }
     var base = pick(pool);
-    var fl = rand();
+    // 官方 float：每件皮肤只在自己的 [min_float, max_float] 区间内均匀取值
+    var f0 = (base.f0 == null ? 0 : base.f0);
+    var f1 = (base.f1 == null ? 1 : base.f1);
+    var fl = f0 + rand() * (f1 - f0);
     if (fl >= 1) fl = 0.99999999;
+    if (fl < 0) fl = 0;
     var wear = WEAR[0];
     for (var i = 0; i < WEAR.length; i++) { if (fl < WEAR[i].max) { wear = WEAR[i]; break; } }
-    // 官方：手套不可能是 StatTrak™
-    var st = !/手套/.test(base.n) && rand() < 0.10;
+    // 官方：手套以及部分老皮肤不出 StatTrak™
+    var st = !!base.s && rand() < 0.10;
     var val = round2(base.v * wear.m * (st ? 1.35 : 1));
     return {
       uid: uid(), n: base.n, r: r, h: base.h, cb: base.v,
@@ -287,10 +291,33 @@
 
   function go(hash) { location.hash = hash; }
 
+  var FILTERS = [
+    { k: 'all', n: '全部', lo: 0, hi: 9999 },
+    { k: 'y24', n: '2023 年后', lo: 2023, hi: 9999 },
+    { k: 'y21', n: '2020–2022', lo: 2020, hi: 2022 },
+    { k: 'y18', n: '2016–2019', lo: 2016, hi: 2019 },
+    { k: 'y15', n: '2013–2015', lo: 2013, hi: 2015 }
+  ];
+
+  function renderFilters() {
+    var box = $('caseFilters');
+    if (!box) return;
+    box.innerHTML = FILTERS.map(function (f) {
+      var n = DB.cases.filter(function (c) { return c.y >= f.lo && c.y <= f.hi; }).length;
+      return '<button data-view="' + f.k + '" class="' + (S.view === f.k ? 'on' : '') + '">' +
+        f.n + '<span class="num"> ' + n + '</span></button>';
+    }).join('');
+    box.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () { S.view = b.getAttribute('data-view'); save(); renderFilters(); renderCases(); };
+    });
+  }
+
   function renderCases() {
     var grid = $('caseGrid');
+    var cur = FILTERS.filter(function (f) { return f.k === S.view; })[0] || FILTERS[0];
     var html = '';
     DB.cases.forEach(function (c) {
+      if (c.y < cur.lo || c.y > cur.hi) return;
       var ev = evOf(c), cost = KEY_PRICE + c.p;
       var roi = Math.round(ev / cost * 100);
       var bars = '';
@@ -681,9 +708,9 @@
     });
 
     $('addMoney').addEventListener('click', function () {
-      S.bal = round2(S.bal + 500);
+      S.bal = round2(S.bal + 1000);
       save(); updateStats();
-      toast('已补充 500 模拟币（不涉及真实支付）');
+      toast('已补充 1000 模拟币（不涉及真实支付）');
       renderOpen();
     });
 
@@ -738,7 +765,12 @@
   /* ---------------- 启动 ---------------- */
   load();
   initFx();
+  renderFilters();
   renderCases();
+  if ($('subLine')) {
+    $('subLine').textContent = '全部 ' + DB.cases.length + ' 口需钥匙武器箱 · ' +
+      DB.rarePool.length + ' 件刀 / 手套 · 概率照完美世界公示';
+  }
   updateStats();
   bind();
   $('soundBtn').classList.toggle('off', !S.sound);

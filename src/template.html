@@ -100,6 +100,10 @@ img{display:block;max-width:100%}
 
 /* ============ 箱子网格 ============ */
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.filters button{padding:5px 13px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--dim);font-size:12px;cursor:pointer;transition:.15s;font-family:inherit}
+.filters button:hover{border-color:rgba(214,175,92,.6);color:#fff}
+.filters button.on{background:var(--gold);border-color:var(--gold);color:#12161d;font-weight:700}
 .case-card{
   position:relative;display:flex;flex-direction:column;
   background:linear-gradient(180deg,#141a24 0%,#0e1319 100%);
@@ -394,8 +398,8 @@ select.sel:focus{outline:none;border-color:rgba(75,105,255,.6)}
   </nav>
   <div class="wallet">
     <span class="wallet-label">余额</span>
-    <span class="wallet-val num" id="bal">¥500.00</span>
-    <button class="btn-plus" id="addMoney" title="补充 500 模拟币">+</button>
+    <span class="wallet-val num" id="bal">¥3000.00</span>
+    <button class="btn-plus" id="addMoney" title="补充 1000 模拟币">+</button>
     <button class="icon-btn" id="soundBtn" title="音效开关">
       <svg viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M17 8.5a5 5 0 010 7"/></svg>
     </button>
@@ -413,8 +417,9 @@ select.sel:focus{outline:none;border-color:rgba(75,105,255,.6)}
     </div>
     <div class="sec-head">
       <h2>武器箱</h2>
-      <p>16 个官方武器箱 · 概率照完美世界公示 · 数据随游戏文件更新</p>
+      <p id="subLine">官方武器箱 · 概率照完美世界公示 · 数据随游戏文件更新</p>
     </div>
+    <div class="filters" id="caseFilters"></div>
     <div class="cases" id="caseGrid"></div>
   </div>
 
