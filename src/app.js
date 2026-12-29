@@ -34,7 +34,20 @@
     if (!h) return '';
     return IMG_BASE + h + '/' + (size || '256fx256f');
   }
+  // Steam CDN 一次拉几十张图时偶发失败，失败换尺寸并错峰重试，重试都失败才退成文字占位
   window.__imgFail = function (el) {
+    var tries = +(el.getAttribute('data-rt') || 0);
+    if (tries < 3) {
+      el.setAttribute('data-rt', tries + 1);
+      if (!el.getAttribute('data-base')) el.setAttribute('data-base', el.src.split('?')[0]);
+      var base = el.getAttribute('data-base');
+      var sizes = ['256fx256f', '360fx360f', '180fx180f'];
+      var nb = base.replace(/\/\d+fx\d+f$/, '/' + sizes[tries % sizes.length]);
+      setTimeout(function () {
+        el.src = nb;
+      }, 400 + tries * 900);
+      return;
+    }
     el.style.display = 'none';
     var p = el.parentNode;
     if (p) p.classList.add('nofoto');
