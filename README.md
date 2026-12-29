@@ -50,12 +50,14 @@ data/               原始数据（crates.json / crates_zh.json，约 16 MB，�
 需要 PowerShell 7（`pwsh`），中文路径与编码在 Windows PowerShell 5.1 下易出问题。
 
 ```powershell
-# 1. 重新生成数据（首次会自动下载 crates_zh.json 到 data/）
+# 改数据时先重新生成（首次会自动下载 crates_zh.json 到 data/）
 & ./src/gen_db.ps1
 
-# 2. 合并成单文件 index.html
+# 构建 + 自动提交 + 推 main 与 gh-pages
 & ./src/build.ps1
 ```
+
+`build.ps1` 会合并模板、数据、逻辑生成 `index.html`，然后自动 commit 并同时推送 `main` 和 `main:gh-pages` —— Pages 从 `gh-pages` 分支发布，只推 `main` 线上不会更新。若 `.gitconfig` 里写的 GitHub 代理端口没在监听，脚本会自动回退到系统代理，且只对本次命令生效。
 
 `gen_db.ps1` 里维护着入选的 16 个箱子和各自的模拟价；`app.js` 顶部的 `RAR` / `WEAR` 定义概率与磨损区间。
 
